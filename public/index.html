@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notes Keeper — Your Personal Notes App</title>
+  <meta name="description"
+    content="A beautiful fullstack notes application with CRUD REST API. Create, edit, and delete personal notes." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+
+<body>
+  <!-- ─── Floating Background Blobs ──────────────────────── -->
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+
+  <!-- ─── Header ─────────────────────────────────────────── -->
+  <header class="header" id="header">
+    <div class="header__inner">
+      <div class="header__brand">
+        <span class="header__icon">📝</span>
+        <h1 class="header__title">Notes Keeper</h1>
+      </div>
+      <p class="header__tagline">Your personal space for ideas &amp; thoughts</p>
+      <!-- Stats Bar -->
+      <div class="stats-bar" id="stats-bar">
+        <div class="stat-chip">
+          <span class="stat-chip__icon">📄</span>
+          <span class="stat-chip__value" id="stat-total">0</span>
+          <span class="stat-chip__label">Notes</span>
+        </div>
+        <div class="stat-chip">
+          <span class="stat-chip__icon">📅</span>
+          <span class="stat-chip__value" id="stat-today">0</span>
+          <span class="stat-chip__label">Today</span>
+        </div>
+        <div class="stat-chip">
+          <span class="stat-chip__icon">✏️</span>
+          <span class="stat-chip__value" id="stat-chars">0</span>
+          <span class="stat-chip__label">Characters</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ─── Main Content ───────────────────────────────────── -->
+  <main class="main">
+    <!-- ─── Add / Edit Note Form ─────────────────────────── -->
+    <section class="form-section" id="form-section">
+      <div class="glass-card form-card">
+        <h2 class="form-card__title" id="form-title">
+          <span class="form-card__title-icon">✨</span> Add a New Note
+        </h2>
+        <form id="note-form" autocomplete="off">
+          <input type="hidden" id="note-id" value="" />
+          <div class="form-group">
+            <label for="note-title" class="form-label">Title</label>
+            <input type="text" id="note-title" class="form-input" placeholder="Give your note a title…" maxlength="100"
+              required />
+            <span class="char-counter"><span id="title-count">0</span>/100</span>
+          </div>
+          <div class="form-group">
+            <label for="note-content" class="form-label">Content</label>
+            <textarea id="note-content" class="form-input form-textarea" placeholder="Write your thoughts here…"
+              rows="5" required></textarea>
+            <span class="char-counter"><span id="content-count">0</span> chars</span>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="submit-btn">
+              <span class="btn__icon">➕</span> Add Note
+            </button>
+            <button type="button" class="btn btn-secondary" id="cancel-btn" style="display:none;">
+              ✕ Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ─── Search & Filter ──────────────────────────────── -->
+    <section class="search-section">
+      <div class="search-bar">
+        <span class="search-bar__icon">🔍</span>
+        <input type="text" id="search-input" class="search-bar__input"
+          placeholder="Search notes by title or content…" />
+        <button class="search-bar__clear" id="search-clear" style="display:none;" title="Clear search">✕</button>
+      </div>
+    </section>
+
+    <!-- ─── Notes List ───────────────────────────────────── -->
+    <section class="notes-section" id="notes-section">
+      <div class="notes-header">
+        <h2 class="notes-header__title">📚 Your Notes</h2>
+        <span class="notes-header__count" id="notes-count">0 notes</span>
+      </div>
+
+      <!-- Loading Skeleton -->
+      <div class="notes-grid skeleton-grid" id="skeleton-grid">
+        <div class="skeleton-card">
+          <div class="skeleton-line w60"></div>
+          <div class="skeleton-line w100"></div>
+          <div class="skeleton-line w80"></div>
+          <div class="skeleton-line w40"></div>
+        </div>
+        <div class="skeleton-card">
+          <div class="skeleton-line w60"></div>
+          <div class="skeleton-line w100"></div>
+          <div class="skeleton-line w80"></div>
+          <div class="skeleton-line w40"></div>
+        </div>
+      </div>
+
+      <div class="notes-grid" id="notes-grid" style="display:none;">
+        <!-- Notes will be dynamically injected here by app.js -->
+      </div>
+
+      <!-- Empty State -->
+      <div class="empty-state" id="empty-state" style="display:none;">
+        <div class="empty-state__icon">🗒️</div>
+        <h3 class="empty-state__title">No notes yet</h3>
+        <p class="empty-state__text">Create your first note above and it will appear here!</p>
+      </div>
+
+      <!-- Search No Results -->
+      <div class="empty-state" id="no-results" style="display:none;">
+        <div class="empty-state__icon">🔎</div>
+        <h3 class="empty-state__title">No matching notes</h3>
+        <p class="empty-state__text">Try a different search term</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ─── Custom Delete Modal ────────────────────────────── -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal glass-card">
+      <div class="modal__icon">⚠️</div>
+      <h3 class="modal__title">Delete Note?</h3>
+      <p class="modal__text">This action cannot be undone. The note will be permanently removed.</p>
+      <div class="modal__actions">
+        <button class="btn btn-secondary" id="modal-cancel">Cancel</button>
+        <button class="btn btn-danger-solid" id="modal-confirm">🗑️ Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── Toast Container ────────────────────────────────── -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="/js/app.js"></script>
+</body>
+
+</html>

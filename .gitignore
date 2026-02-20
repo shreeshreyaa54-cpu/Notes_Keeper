@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Database files
+db/*.db
+db/*.db-shm
+db/*.db-wal
+
+# Environment variables
+.env
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# IDE / Editor
+.vscode/
+.idea/
+
+# Logs
+*.log
+npm-debug.log*
